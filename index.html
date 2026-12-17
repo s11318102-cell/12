@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>沙丘：第二部 DUNE: PART TWO | 電影專題介紹網站</title>
+  
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 載入 Google Fonts (Inter 與 Noto Sans TC) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Magic UI: Shimmer Button 流光動畫 */
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      50%, 100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    .animate-shimmer-sweep {
+      animation: shimmerSweep 2.8s infinite linear;
+    }
+
+    /* Magic UI: Marquee 跑馬燈動畫 */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      animation: marqueeScroll 35s linear infinite;
+    }
+    .marquee-wrapper:hover .animate-marquee {
+      animation-play-state: paused;
+    }
+
+    /* Magic UI: Text Animate 逐詞模糊淡入動畫 */
+    .text-animate-word {
+      display: inline-block;
+      margin-right: 0.28em;
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(18px);
+      transition: opacity 0.7s ease-out, filter 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .text-animate-word.is-visible {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translateY(0px);
+    }
+
+    /* Magic UI: Blur Fade 捲動進場動畫 */
+    .blur-fade {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(20px) scale(0.98);
+      transition: opacity 0.7s ease-out, filter 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .blur-fade.in-view {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translateY(0px) scale(1);
+    }
+
+    /* 無障礙減少動態設定 */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .text-animate-word, .blur-fade {
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-stone-950 text-stone-100 font-sans selection:bg-amber-500/30 selection:text-amber-200 overflow-x-hidden">
+
+  <!-- =====================================================================
+       01. HEADER / 導覽列
+  ====================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 border-b border-stone-800/80 bg-stone-950/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 h-16 md:h-20">
+      <!-- 網站與作品名稱 -->
+      <button onclick="scrollToSection('hero')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-amber-700 text-stone-950 shadow-md group-hover:scale-105 transition-transform">
+          <!-- Film Icon -->
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="block text-sm md:text-base font-bold tracking-wider text-stone-100">沙丘：第二部</span>
+          <span class="block text-[10px] font-mono tracking-[0.22em] text-amber-400/90">DUNE: PART TWO</span>
+        </div>
+      </button>
+
+      <!-- 桌機版導覽連結 -->
+      <nav class="hidden md:flex items-center gap-1 lg:gap-2" id="desktop-nav">
+        <button onclick="scrollToSection('synopsis')" data-target="synopsis" class="nav-btn px-4 py-2 rounded-full text-sm font-medium text-stone-400 hover:text-stone-100 hover:bg-stone-800/60 transition-all">劇情介紹</button>
+        <button onclick="scrollToSection('trailer')" data-target="trailer" class="nav-btn px-4 py-2 rounded-full text-sm font-medium text-stone-400 hover:text-stone-100 hover:bg-stone-800/60 transition-all">官方預告</button>
+        <button onclick="scrollToSection('info')" data-target="info" class="nav-btn px-4 py-2 rounded-full text-sm font-medium text-stone-400 hover:text-stone-100 hover:bg-stone-800/60 transition-all">電影資訊</button>
+        <button onclick="scrollToSection('cast')" data-target="cast" class="nav-btn px-4 py-2 rounded-full text-sm font-medium text-stone-400 hover:text-stone-100 hover:bg-stone-800/60 transition-all">演員陣容</button>
+        <button onclick="scrollToSection('gallery')" data-target="gallery" class="nav-btn px-4 py-2 rounded-full text-sm font-medium text-stone-400 hover:text-stone-100 hover:bg-stone-800/60 transition-all">劇照藝廊</button>
+      </nav>
+
+      <!-- 桌機版快速觀看預告按鈕 -->
+      <div class="hidden md:block">
+        <button onclick="scrollToSection('trailer')" class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500 hover:text-stone-950 transition-all">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          立即看預告
+        </button>
+      </div>
+
+      <!-- 手機版漢堡選單按鈕 -->
+      <button id="mobile-menu-btn" aria-label="開啟導覽選單" class="md:hidden rounded-lg p-2.5 text-stone-300 hover:bg-stone-800 focus:outline-none">
+        <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
+        </svg>
+        <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 手機版下拉選單 -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-stone-800 bg-stone-950/95 px-4 pt-3 pb-5 space-y-1.5">
+      <button onclick="scrollToSection('synopsis')" class="block w-full text-left rounded-xl px-4 py-3 text-base font-medium text-stone-200 hover:bg-amber-500/15 hover:text-amber-300 transition-colors">劇情介紹</button>
+      <button onclick="scrollToSection('trailer')" class="block w-full text-left rounded-xl px-4 py-3 text-base font-medium text-stone-200 hover:bg-amber-500/15 hover:text-amber-300 transition-colors">官方預告</button>
+      <button onclick="scrollToSection('info')" class="block w-full text-left rounded-xl px-4 py-3 text-base font-medium text-stone-200 hover:bg-amber-500/15 hover:text-amber-300 transition-colors">電影資訊</button>
+      <button onclick="scrollToSection('cast')" class="block w-full text-left rounded-xl px-4 py-3 text-base font-medium text-stone-200 hover:bg-amber-500/15 hover:text-amber-300 transition-colors">演員陣容</button>
+      <button onclick="scrollToSection('gallery')" class="block w-full text-left rounded-xl px-4 py-3 text-base font-medium text-stone-200 hover:bg-amber-500/15 hover:text-amber-300 transition-colors">劇照藝廊</button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       02. HERO / 主視覺區塊 (Magic UI Text Animate & Shimmer Button)
+  ====================================================================== -->
+  <section id="hero" class="relative min-h-[92vh] flex items-center pt-20 overflow-hidden">
+    <!-- 背景視覺與遮罩 -->
+    <div class="absolute inset-0 z-0">
+      <img
+        src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1920&q=85"
+        onerror="this.src='https://placehold.co/1920x1080/1c1917/fbbf24?text=DUNE+PART+TWO'"
+        alt="厄拉科斯沙漠主視覺"
+        class="h-full w-full object-cover object-center scale-105 opacity-45"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/70 to-stone-950/50"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/65 to-transparent"></div>
+      <div class="pointer-events-none absolute right-[-10%] top-[15%] h-[480px] w-[480px] rounded-full border border-amber-500/15"></div>
+      <div class="pointer-events-none absolute right-[-5%] top-[20%] h-[360px] w-[360px] rounded-full border border-sky-400/10"></div>
+    </div>
+
+    <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-24 w-full">
+      <div class="max-w-3xl">
+        <!-- 標籤徽章 -->
+        <div class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs sm:text-sm font-medium text-amber-300 backdrop-blur-md mb-6">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+          </svg>
+          <span>IMAX 史詩科幻巨作 ・ 丹尼·維勒納夫執導</span>
+        </div>
+
+        <!-- Magic UI: Text Animate 主標題 -->
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.12]">
+          <span class="js-text-animate" data-delay="100">沙丘：第二部</span>
+        </h1>
+        <p class="mt-2 font-mono text-lg sm:text-2xl tracking-[0.28em] text-amber-400/90 font-semibold">
+          <span class="js-text-animate" data-delay="350">DUNE: PART TWO</span>
+        </p>
+
+        <!-- 標語 -->
+        <p class="mt-6 text-lg sm:text-2xl text-stone-300 font-light leading-relaxed border-l-2 border-amber-500 pl-4">
+          「唯有走入黑暗，方能看見真正的命運。」
+        </p>
+
+        <!-- 快速規格摘要 -->
+        <div class="mt-6 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-stone-400">
+          <span class="rounded-md bg-stone-900/90 border border-stone-800 px-3 py-1">2024 全球獻映</span>
+          <span class="rounded-md bg-stone-900/90 border border-stone-800 px-3 py-1">片長 166 分鐘</span>
+          <span class="rounded-md bg-stone-900/90 border border-stone-800 px-3 py-1 text-sky-300 border-sky-500/20">奧斯卡最佳視覺效果・最佳音效得主</span>
+        </div>
+
+        <!-- CTA 按鈕群組：整合 Magic UI Shimmer Button -->
+        <div class="mt-10 flex flex-wrap items-center gap-4">
+          <button
+            onclick="scrollToSection('trailer')"
+            class="group relative inline-flex items-center justify-center overflow-hidden rounded-full px-7 py-3.5 font-semibold text-stone-950 transition-all duration-300 hover:scale-105 active:scale-95 shadow-[0_0_25px_rgba(245,158,11,0.4)]"
+            style="background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);"
+          >
+            <span class="animate-shimmer-sweep absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent"></span>
+            <span class="relative z-10 flex items-center gap-2 tracking-wide">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>觀看官方預告片</span>
+            </span>
+          </button>
+
+          <button
+            onclick="scrollToSection('synopsis')"
+            class="inline-flex items-center gap-2 rounded-full border border-stone-700 bg-stone-900/70 px-6 py-3.5 text-sm sm:text-base font-medium text-stone-200 hover:border-stone-500 hover:bg-stone-800 transition-all"
+          >
+            <span>探索故事世界觀</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       03. SYNOPSIS / 劇情介紹與作品亮點
+  ====================================================================== -->
+  <section id="synopsis" class="py-20 md:py-28 border-t border-stone-900 relative">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="blur-fade flex flex-col lg:flex-row gap-12 lg:gap-16 items-start">
+        <!-- 左側：無暴雷劇情摘要 -->
+        <div class="lg:w-7/12">
+          <div class="flex items-center gap-2 text-amber-400 font-mono text-xs tracking-widest uppercase mb-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span>01 / SYNOPSIS ・ 故事大綱</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            沙海中的救世主預言，與無法迴避的抉擇
+          </h2>
+          <p class="mt-6 text-base sm:text-lg text-stone-300 leading-8 tracking-wide">
+            《沙丘：第二部》延續保羅·亞崔迪的傳奇旅程。在家族遭到哈肯能家族與皇帝聯手毀滅後，保羅與母親潔西嘉女士在厄拉科斯星球的無盡沙海中獲得弗雷曼人的接納。保羅與戰士荃妮並肩作戰，學習駕馭沙蟲並融入沙漠文化；然而，當他獲得預知未來的能力，他必須在「摯愛的伴侶」與「已知宇宙的命運」之間做出抉擇，全力阻止只有他能預見的可怕聖戰。
+          </p>
+
+          <!-- 世界觀關鍵詞標籤 -->
+          <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-4 pt-6 border-t border-stone-800/80">
+            <div>
+              <span class="text-xs text-stone-500 block">核心舞台</span>
+              <span class="text-sm sm:text-base font-semibold text-amber-300">厄拉科斯星 (Arrakis)</span>
+            </div>
+            <div>
+              <span class="text-xs text-stone-500 block">關鍵資源</span>
+              <span class="text-sm sm:text-base font-semibold text-sky-300">美蘭極香料 (Melange)</span>
+            </div>
+            <div>
+              <span class="text-xs text-stone-500 block">原著改編</span>
+              <span class="text-sm sm:text-base font-semibold text-stone-200">法蘭克·赫伯特同名小說</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：三大必看亮點卡片 -->
+        <div class="lg:w-5/12 w-full space-y-4">
+          <div class="text-xs font-mono uppercase tracking-widest text-stone-400 mb-2">
+            WHY WATCH ・ 作品三大核心亮點
+          </div>
+          <div class="rounded-2xl border border-stone-800 bg-stone-900/60 p-5 hover:border-amber-500/40 transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-xs font-bold text-amber-400 border border-amber-500/30">01</span>
+              <h3 class="font-bold text-stone-100 text-base sm:text-lg">全片 IMAX 攝影機拍攝</h3>
+            </div>
+            <p class="mt-2.5 text-sm text-stone-400 leading-relaxed pl-10">攝影指導格雷格·弗萊瑟打造令人屏息的沙漠光影與黑白角鬥場視覺奇觀。</p>
+          </div>
+          <div class="rounded-2xl border border-stone-800 bg-stone-900/60 p-5 hover:border-amber-500/40 transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-xs font-bold text-amber-400 border border-amber-500/30">02</span>
+              <h3 class="font-bold text-stone-100 text-base sm:text-lg">漢斯·季默史詩配樂</h3>
+            </div>
+            <p class="mt-2.5 text-sm text-stone-400 leading-relaxed pl-10">融合異星人聲與低頻合成器音效，強化沙蟲奔馳與大決戰的震撼臨場感。</p>
+          </div>
+          <div class="rounded-2xl border border-stone-800 bg-stone-900/60 p-5 hover:border-amber-500/40 transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-xs font-bold text-amber-400 border border-amber-500/30">03</span>
+              <h3 class="font-bold text-stone-100 text-base sm:text-lg">權力與預言的深度思辨</h3>
+            </div>
+            <p class="mt-2.5 text-sm text-stone-400 leading-relaxed pl-10">打破傳統救世主神話，探討政治操弄、信仰狂熱與個人自由意志的衝突。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       04. TRAILER / 官方預告片區塊
+  ====================================================================== -->
+  <section id="trailer" class="py-20 md:py-28 bg-gradient-to-b from-stone-950 via-stone-900/40 to-stone-950 border-t border-stone-900">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="blur-fade">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="flex items-center gap-2 text-amber-400 font-mono text-xs tracking-widest uppercase mb-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span>02 / OFFICIAL TRAILER ・ 官方預告片</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white">沉浸式視聽震撼體驗</h2>
+          </div>
+
+          <a
+            href="https://www.youtube.com/watch?v=Way9Dexny3w"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-stone-700 bg-stone-900 px-4 py-2 text-xs sm:text-sm text-stone-300 hover:border-amber-500/50 hover:text-amber-300 transition-colors"
+          >
+            <span>於 YouTube 開啟官方影片</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+          </a>
+        </div>
+
+        <!-- 16:9 響應式 YouTube 官方嵌入播放器 -->
+        <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-stone-800 bg-stone-900 shadow-[0_20px_70px_rgba(0,0,0,0.8)]">
+          <div class="aspect-video w-full">
+            <iframe
+              class="h-full w-full"
+              src="https://www.youtube.com/embed/Way9Dexny3w?rel=0"
+              title="Dune: Part Two | Official Trailer"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            ></iframe>
+          </div>
+        </div>
+        <p class="mt-3 text-right text-xs text-stone-500">
+          影片來源：Warner Bros. Pictures 官方 YouTube 頻道
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       05. MOVIE INFO / 作品基本資訊 (Magic UI Bento Grid)
+  ====================================================================== -->
+  <section id="info" class="py-20 md:py-28 border-t border-stone-900">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="blur-fade">
+        <div class="mb-12">
+          <div class="flex items-center gap-2 text-amber-400 font-mono text-xs tracking-widest uppercase mb-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4"/></svg>
+            <span>03 / MOVIE SPECIFICATIONS ・ 作品基本資訊</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">製作規格與上映情報</h2>
+        </div>
+
+        <!-- Magic UI: Bento Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- 卡片 1: 上映日期 -->
+          <div class="md:col-span-2 group relative overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/70 backdrop-blur-md p-6 transition-all duration-300 hover:border-amber-500/50 hover:bg-stone-900/90 hover:shadow-[0_8px_30px_rgba(217,119,6,0.12)]">
+            <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-amber-500/10 blur-2xl transition-all duration-500 group-hover:bg-amber-500/20"></div>
+            <div class="flex items-start justify-between mb-4">
+              <div class="rounded-xl bg-amber-500/10 p-2.5 text-amber-400 border border-amber-500/20 group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              </div>
+              <span class="text-xs font-mono uppercase tracking-widest text-stone-500">RELEASE DATE</span>
+            </div>
+            <div class="mt-2">
+              <h3 class="text-sm font-medium text-stone-400">台灣上映日期</h3>
+              <p class="mt-1 text-xl md:text-2xl font-bold text-stone-100 tracking-tight">2024 年 2 月 28 日（台灣上映）</p>
+            </div>
+          </div>
+
+          <!-- 卡片 2: 片長 -->
+          <div class="group relative overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/70 backdrop-blur-md p-6 transition-all duration-300 hover:border-amber-500/50 hover:bg-stone-900/90 hover:shadow-[0_8px_30px_rgba(217,119,6,0.12)]">
+            <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-amber-500/10 blur-2xl transition-all duration-500 group-hover:bg-amber-500/20"></div>
+            <div class="flex items-start justify-between mb-4">
+              <div class="rounded-xl bg-amber-500/10 p-2.5 text-amber-400 border border-amber-500/20 group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <span class="text-xs font-mono uppercase tracking-widest text-stone-500">RUNTIME</span>
+            </div>
+            <div class="mt-2">
+              <h3 class="text-sm font-medium text-stone-400">電影總片長</h3>
+              <p class="mt-1 text-xl md:text-2xl font-bold text-stone-100 tracking-tight">166 分鐘（2 小時 46 分）</p>
+            </div>
+          </div>
+
+          <!-- 卡片 3: 導演 -->
+          <div class="group relative overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/70 backdrop-blur-md p-6 transition-all duration-300 hover:border-amber-500/50 hover:bg-stone-900/90 hover:shadow-[0_8px_30px_rgba(217,119,6,0.12)]">
+            <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-amber-500/10 blur-2xl transition-all duration-500 group-hover:bg-amber-500/20"></div>
+            <div class="flex items-start justify-between mb-4">
+              <div class="rounded-xl bg-amber-500/10 p-2.5 text-amber-400 border border-amber-500/20 group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <span class="text-xs font-mono uppercase tracking-widest text-stone-500">DIRECTOR</span>
+            </div>
+            <div class="mt-2">
+              <h3 class="text-sm font-medium text-stone-400">導演 / 共同編劇</h3>
+              <p class="mt-1 text-xl md:text-2xl font-bold text-stone-100 tracking-tight">丹尼·維勒納夫 (Denis Villeneuve)</p>
+            </div>
+          </div>
+
+          <!-- 卡片 4: 類型 -->
+          <div class="group relative overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/70 backdrop-blur-md p-6 transition-all duration-300 hover:border-amber-500/50 hover:bg-stone-900/90 hover:shadow-[0_8px_30px_rgba(217,119,6,0.12)]">
+            <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-amber-500/10 blur-2xl transition-all duration-500 group-hover:bg-amber-500/20"></div>
+            <div class="flex items-start justify-between mb-4">
+              <div class="rounded-xl bg-amber-500/10 p-2.5 text-amber-400 border border-amber-500/20 group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+              </div>
+              <span class="text-xs font-mono uppercase tracking-widest text-stone-500">GENRE</span>
+            </div>
+            <div class="mt-2">
+              <h3 class="text-sm font-medium text-stone-400">影片類型</h3>
+              <p class="mt-1 text-xl md:text-2xl font-bold text-stone-100 tracking-tight">科幻 / 史詩 / 冒險</p>
+            </div>
+          </div>
+
+          <!-- 卡片 5: 國家與發行 -->
+          <div class="group relative overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/70 backdrop-blur-md p-6 transition-all duration-300 hover:border-amber-500/50 hover:bg-stone-900/90 hover:shadow-[0_8px_30px_rgba(217,119,6,0.12)]">
+            <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-amber-500/10 blur-2xl transition-all duration-500 group-hover:bg-amber-500/20"></div>
+            <div class="flex items-start justify-between mb-4">
+              <div class="rounded-xl bg-amber-500/10 p-2.5 text-amber-400 border border-amber-500/20 group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <span class="text-xs font-mono uppercase tracking-widest text-stone-500">COUNTRY & STUDIO</span>
+            </div>
+            <div class="mt-2">
+              <h3 class="text-sm font-medium text-stone-400">製片國家 / 發行</h3>
+              <p class="mt-1 text-xl md:text-2xl font-bold text-stone-100 tracking-tight">美國 / 加拿大 ・ 華納兄弟</p>
+            </div>
+          </div>
+
+          <!-- 卡片 6: 獎項榮譽 -->
+          <div class="md:col-span-3 group relative overflow-hidden rounded-2xl border border-stone-800 bg-gradient-to-r from-stone-900/90 via-amber-950/20 to-stone-900/90 backdrop-blur-md p-6 transition-all duration-300 hover:border-amber-500/50 hover:shadow-[0_8px_30px_rgba(217,119,6,0.12)]">
+            <div class="flex items-start justify-between mb-4">
+              <div class="rounded-xl bg-amber-500/10 p-2.5 text-amber-400 border border-amber-500/20 group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+              </div>
+              <span class="text-xs font-mono uppercase tracking-widest text-stone-500">RECOGNITION</span>
+            </div>
+            <div class="mt-2">
+              <h3 class="text-sm font-medium text-stone-400">全球口碑與獎項榮譽</h3>
+              <p class="mt-1 text-xl md:text-2xl font-bold text-stone-100 tracking-tight">第 97 屆奧斯卡金像獎 最佳音效、最佳視覺效果獎</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       06. CAST / 演員陣容 (Magic UI Marquee 跑馬燈 + 完整響應式網格)
+  ====================================================================== -->
+  <section id="cast" class="py-20 md:py-28 bg-stone-900/30 border-t border-stone-900">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="blur-fade flex flex-col sm:flex-row sm:items-end justify-between mb-10">
+        <div>
+          <div class="flex items-center gap-2 text-amber-400 font-mono text-xs tracking-widest uppercase mb-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>04 / CAST & CHARACTERS ・ 演員陣容</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">史詩級黃金卡司陣容</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-stone-400 mt-2 sm:mt-0">
+          提示：滑鼠移至下方角色跑馬燈可暫停瀏覽
+        </p>
+      </div>
+    </div>
+
+    <!-- Magic UI: Marquee 水平無限捲動角色亮點條 -->
+    <div class="marquee-wrapper mb-12 border-y border-stone-800/70 bg-stone-950/60 relative flex w-full overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+      <div id="marquee-track" class="animate-marquee flex min-w-full shrink-0 items-stretch gap-6 pr-6">
+        <!-- 由 JS 動態填入雙倍演員標籤以實現無縫循環 -->
+      </div>
+    </div>
+
+    <!-- 詳細演員與角色介紹卡片網格 -->
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div id="cast-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- 由 JS 動態產生演員卡片 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       07. GALLERY / 劇照與概念視覺藝廊 (Magic UI Blur Fade + 燈箱放大)
+  ====================================================================== -->
+  <section id="gallery" class="py-20 md:py-28 border-t border-stone-900">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="blur-fade flex flex-col sm:flex-row sm:items-end justify-between mb-12">
+        <div>
+          <div class="flex items-center gap-2 text-amber-400 font-mono text-xs tracking-widest uppercase mb-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span>05 / VISUAL GALLERY ・ 視覺藝廊</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">厄拉科斯星際美學檔案</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-stone-400 mt-2 sm:mt-0">
+          點擊任意圖片可開啟高畫質燈箱檢視
+        </p>
+      </div>
+
+      <!-- 6 張一致比例之響應式圖庫網格 -->
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- 由 JS 動態產生劇照卡片 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       08. FOOTER / 頁尾與素材來源宣告
+  ====================================================================== -->
+  <footer class="border-t border-stone-800/80 bg-stone-950 py-12 text-sm text-stone-400">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row justify-between gap-8 pb-8 border-b border-stone-900">
+        <div class="max-w-md">
+          <div class="flex items-center gap-2 text-stone-100 font-bold text-base">
+            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4"/>
+            </svg>
+            <span>沙丘：第二部 (DUNE: PART TWO) 專題介紹網站</span>
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-stone-500">
+            本網站為「AI 協作網頁實作（Magic UI × React）」課程專題作品，旨在展示單一電影作品之視覺敘事、資訊架構與響應式互動設計。
+          </p>
+        </div>
+
+        <div class="space-y-2 text-xs text-stone-400">
+          <div class="font-semibold text-stone-200">資料與素材來源宣告：</div>
+          <p>• 電影基本資訊與上映資料：查證自 IMDb 與華納兄弟台灣官方公開資料。</p>
+          <p>• 官方預告片嵌入：Warner Bros. Pictures 官方 YouTube 頻道。</p>
+          <p>• 視覺與氛圍攝影素材：Unsplash 開放授權攝影圖庫（無版權爭議使用）。</p>
+          <p>• 動畫特效規範：參考 Magic UI 官方文件（Text Animate、Shimmer Button、Bento Grid、Blur Fade、Marquee）。</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-4">
+        <p>© 2026 電影專題介紹網站 ・ Built with HTML, Tailwind CSS & Magic UI</p>
+        <button onclick="scrollToSection('hero')" class="text-amber-400/80 hover:text-amber-300 transition-colors">
+          回到頁面頂端 ↑
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       LIGHTBOX / 劇照放大檢視互動視窗
+  ====================================================================== -->
+  <div id="lightbox-modal" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-4">
+    <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full overflow-hidden rounded-2xl border border-stone-700 bg-stone-900 shadow-2xl">
+      <button onclick="closeLightbox()" aria-label="關閉圖片檢視" class="absolute top-3 right-3 z-10 rounded-full bg-stone-950/80 p-2 text-stone-200 hover:bg-amber-500 hover:text-stone-950 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <img id="lightbox-img" src="" alt="" class="max-h-[75vh] w-full object-contain bg-black" />
+      <div class="p-5 bg-stone-900 border-t border-stone-800">
+        <span id="lightbox-tag" class="text-xs font-mono text-amber-400"></span>
+        <h3 id="lightbox-title" class="text-lg font-bold text-white mt-0.5"></h3>
+        <p id="lightbox-caption" class="text-sm text-stone-300 mt-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT 資料渲染與互動邏輯
+  ====================================================================== -->
+  <script>
+    // 1. 演員陣容資料
+    const CAST_DATA = [
+      {
+        name: '提摩西·夏勒梅',
+        nameEn: 'Timothée Chalamet',
+        role: '保羅·亞崔迪 (Paul Atreides)',
+        bio: '亞崔迪家族的倖存繼承人，在沙漠中蛻變為弗雷曼人心中的先知「摩阿迪巴」。',
+        accent: 'from-amber-600/40 to-stone-900',
+        badge: '領銜主演',
+        avatarUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=80',
+      },
+      {
+        name: '千黛亞',
+        nameEn: 'Zendaya',
+        role: '荃妮 (Chani)',
+        bio: '無畏的弗雷曼年輕戰士，深愛著保羅，卻對外部世界強加的「救世主預言」抱持強烈懷疑。',
+        accent: 'from-sky-600/40 to-stone-900',
+        badge: '領銜主演',
+        avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80',
+      },
+      {
+        name: '蕾貝卡·弗格森',
+        nameEn: 'Rebecca Ferguson',
+        role: '潔西嘉女士 (Lady Jessica)',
+        bio: '保羅的母親與貝尼·潔瑟睿德姐妹會成員，成為弗雷曼人的聖母並推動預言實現。',
+        accent: 'from-purple-600/40 to-stone-900',
+        badge: '主要演員',
+        avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=500&q=80',
+      },
+      {
+        name: '奧斯汀·巴特勒',
+        nameEn: 'Austin Butler',
+        role: '菲德-羅薩·哈肯能 (Feyd-Rautha)',
+        bio: '哈肯能男爵殘暴且狡詐的姪子，被培養為奪取厄拉科斯控制權的致命王牌。',
+        accent: 'from-zinc-500/40 to-stone-950',
+        badge: '關鍵反派',
+        avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80',
+      },
+      {
+        name: '哈維爾·巴登',
+        nameEn: 'Javier Bardem',
+        role: '史迪加 (Stilgar)',
+        bio: '穴地塔布爾的弗雷曼部落領袖，堅信保羅就是帶領族人走向自由的救世主。',
+        accent: 'from-orange-600/40 to-stone-900',
+        badge: '主要演員',
+        avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80',
+      },
+      {
+        name: '佛蘿倫絲·普伊',
+        nameEn: 'Florence Pugh',
+        role: '伊如蘭公主 (Princess Irulan)',
+        bio: '帕迪沙皇帝沙達姆四世之女，敏銳洞察帝國政治暗潮與亞崔迪家族崛起。',
+        accent: 'from-yellow-600/40 to-stone-900',
+        badge: '主要演員',
+        avatarUrl: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=500&q=80',
+      },
+    ];
+
+    // 2. Gallery 劇照藝廊資料
+    const GALLERY_DATA = [
+      {
+        id: 1,
+        title: '無盡沙海的孤獨行者',
+        caption: '厄拉科斯星球的金色沙丘與烈日地平線',
+        tag: '場景視覺 01',
+        url: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1000&q=80',
+      },
+      {
+        id: 2,
+        title: '沙漠風暴前夕',
+        caption: '科里奧利風暴席捲香料採集區的壯闊時刻',
+        tag: '場景視覺 02',
+        url: 'https://images.unsplash.com/photo-1547234935-80c7145ec969?auto=format&fit=crop&w=1000&q=80',
+      },
+      {
+        id: 3,
+        title: '香料之眼・藍調覺醒',
+        caption: '長期接觸美蘭極香料所產生的伊巴德之藍光澤',
+        tag: '概念美學 03',
+        url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=80',
+      },
+      {
+        id: 4,
+        title: '星際艦隊降臨',
+        caption: '宇航公會巨型運輸艦穿越厄拉科斯大氣層',
+        tag: '科幻設定 04',
+        url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=80',
+      },
+      {
+        id: 5,
+        title: '吉迪主星・黑日角鬥場',
+        caption: '紅外線單色光影下冷酷肅殺的哈肯能帝國美學',
+        tag: '視覺風格 05',
+        url: 'https://images.unsplash.com/photo-1518709766631-a6a7f45921c3?auto=format&fit=crop&w=1000&q=80',
+      },
+      {
+        id: 6,
+        title: '弗雷曼人的沙漠聖地',
+        caption: '深藏於岩壁與沙海之中的南部穴地聚落',
+        tag: '世界觀 06',
+        url: 'https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=1000&q=80',
+      },
+    ];
+
+    // 3. 渲染演員 Marquee 與卡片網格
+    function renderCast() {
+      const marqueeTrack = document.getElementById('marquee-track');
+      const castGrid = document.getElementById('cast-grid');
+
+      const marqueeHtml = [...CAST_DATA, ...CAST_DATA].map(actor => `
+        <div class="flex items-center gap-3.5 rounded-full border border-stone-800 bg-stone-900/90 px-4 py-2 shadow-sm shrink-0">
+          <img src="${actor.avatarUrl}" onerror="this.src='https://placehold.co/100x100/292524/fbbf24?text=Actor'" alt="${actor.name}" class="h-10 w-10 rounded-full object-cover border border-amber-500/40" />
+          <div>
+            <div class="text-sm font-bold text-stone-100">${actor.name}</div>
+            <div class="text-xs text-amber-400">${actor.role}</div>
+          </div>
+        </div>
+      `).join('');
+      marqueeTrack.innerHTML = marqueeHtml;
+
+      castGrid.innerHTML = CAST_DATA.map((actor, idx) => `
+        <div class="blur-fade" style="transition-delay: ${idx * 80}ms">
+          <div class="group h-full flex flex-col justify-between rounded-2xl border border-stone-800 bg-stone-900/70 overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-500/50 hover:shadow-[0_12px_35px_rgba(245,158,11,0.12)]">
+            <div>
+              <div class="relative h-48 overflow-hidden bg-gradient-to-br ${actor.accent}">
+                <img src="${actor.avatarUrl}" onerror="this.src='https://placehold.co/500x300/292524/fbbf24?text=${encodeURIComponent(actor.name)}'" alt="${actor.name}" class="h-full w-full object-cover object-top opacity-85 transition-transform duration-500 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-900 via-stone-900/20 to-transparent"></div>
+                <span class="absolute top-3 right-3 rounded-full bg-stone-950/80 backdrop-blur-md border border-stone-700 px-3 py-1 text-xs font-medium text-amber-300">
+                  ${actor.badge}
+                </span>
+              </div>
+              <div class="p-6">
+                <h3 class="text-xl font-bold text-white group-hover:text-amber-300 transition-colors">${actor.name}</h3>
+                <p class="text-xs font-mono text-stone-400 mt-0.5">${actor.nameEn}</p>
+                <div class="mt-3 inline-block rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-1 text-xs sm:text-sm font-semibold text-amber-300">
+                  飾演：${actor.role}
+                </div>
+                <p class="mt-4 text-sm text-stone-300 leading-relaxed">${actor.bio}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 4. 渲染 Gallery 藝廊
+    function renderGallery() {
+      const galleryGrid = document.getElementById('gallery-grid');
+      galleryGrid.innerHTML = GALLERY_DATA.map((item, idx) => `
+        <div class="blur-fade" style="transition-delay: ${idx * 90}ms">
+          <button onclick="openLightbox(${item.id})" class="group relative block w-full text-left overflow-hidden rounded-2xl border border-stone-800 bg-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <div class="aspect-[16/10] w-full overflow-hidden">
+              <img src="${item.url}" onerror="this.src='https://placehold.co/800x500/1c1917/fbbf24?text=${encodeURIComponent(item.title)}'" alt="${item.title}" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-5">
+              <span class="inline-block rounded bg-amber-500/20 border border-amber-500/30 px-2 py-0.5 text-[11px] font-mono text-amber-300 mb-1.5">
+                ${item.tag}
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-amber-300 transition-colors">${item.title}</h3>
+              <p class="text-xs text-stone-300 mt-1 line-clamp-1">${item.caption}</p>
+            </div>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // 5. 初始化 Magic UI Text Animate 與 Blur Fade
+    function initMagicAnimations() {
+      // Text Animate
+      document.querySelectorAll('.js-text-animate').forEach(el => {
+        const text = el.textContent.trim();
+        const baseDelay = parseInt(el.dataset.delay || '0', 10);
+        const words = text.split(' ');
+        el.innerHTML = words.map((w, i) =>
+          `<span class="text-animate-word" style="transition-delay: ${baseDelay + i * 90}ms">${w}</span>`
+        ).join('');
+        setTimeout(() => {
+          el.querySelectorAll('.text-animate-word').forEach(span => span.classList.add('is-visible'));
+        }, 100);
+      });
+
+      // Blur Fade
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.blur-fade').forEach(el => observer.observe(el));
+    }
+
+    // 6. 導覽列平滑捲動與手機選單控制
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden', !isHidden);
+      iconOpen.classList.toggle('hidden', isHidden);
+      iconClose.classList.toggle('hidden', !isHidden);
+    });
+
+    function scrollToSection(id) {
+      mobileMenu.classList.add('hidden');
+      iconOpen.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 76;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    // 捲動高亮當前導覽按鈕
+    window.addEventListener('scroll', () => {
+      const scrollPos = window.scrollY + 180;
+      const navButtons = document.querySelectorAll('.nav-btn');
+      navButtons.forEach(btn => {
+        const targetId = btn.dataset.target;
+        const sec = document.getElementById(targetId);
+        if (sec && sec.offsetTop <= scrollPos && sec.offsetTop + sec.offsetHeight > scrollPos) {
+          btn.className = 'nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        } else {
+          btn.className = 'nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all text-stone-400 hover:text-stone-100 hover:bg-stone-800/60';
+        }
+      });
+    });
+
+    // 7. Lightbox 燈箱控制
+    function openLightbox(id) {
+      const item = GALLERY_DATA.find(g => g.id === id);
+      if (!item) return;
+      document.getElementById('lightbox-img').src = item.url;
+      document.getElementById('lightbox-tag').textContent = item.tag;
+      document.getElementById('lightbox-title').textContent = item.title;
+      document.getElementById('lightbox-caption').textContent = item.caption;
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // 頁面載入後執行初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCast();
+      renderGallery();
+      initMagicAnimations();
+    });
+  </script>
+</body>
+</html>
